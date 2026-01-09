@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TELA Marine - Service Contract</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600&family=DM+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --ocean-900: #0a1628;
+      --ocean-600: #2a5566;
+      --ocean-100: #e8f5f8;
+      --brass-500: #c4956a;
+      --brass-100: #f8f0e6;
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: 'DM Sans', sans-serif;
+      font-size: 10px;
+      color: var(--ocean-900);
+      line-height: 1.4;
+      background: #f4fafb;
+    }
+    .page {
+      width: 8.5in;
+      height: 11in;
+      margin: 20px auto;
+      background: white;
+      padding: 0.4in 0.5in;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    .page-content {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .toolbar {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      background: var(--ocean-900);
+      padding: 10px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      z-index: 100;
+    }
+    .toolbar span { color: white; font-size: 14px; letter-spacing: 0.1em; }
+    .toolbar button {
+      background: var(--brass-500);
+      color: white;
+      border: none;
+      padding: 8px 16px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    .toolbar button:hover { background: #b8895e; }
+
+    /* Header */
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 10px;
+      padding-bottom: 8px;
+      border-bottom: 2px solid var(--brass-500);
+    }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand img { width: 36px; height: 36px; }
+    .brand h1 {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 24px;
+      font-weight: 500;
+      letter-spacing: 0.1em;
+    }
+    .brand p { font-size: 9px; color: var(--ocean-600); text-transform: uppercase; letter-spacing: 0.12em; }
+    .doc-info { text-align: right; }
+    .doc-title {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 18px;
+      color: var(--brass-500);
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      margin-bottom: 6px;
+    }
+    .doc-meta { font-size: 10px; color: var(--ocean-600); }
+    .doc-meta strong { color: var(--ocean-900); font-family: 'JetBrains Mono', monospace; }
+
+    /* Grid layouts */
+    .row { display: flex; gap: 12px; margin-bottom: 10px; }
+    .col { flex: 1; }
+
+    /* Section titles */
+    .section-title {
+      font-size: 8px;
+      color: var(--brass-500);
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      font-weight: 600;
+      margin-bottom: 4px;
+      padding-bottom: 3px;
+      border-bottom: 1px solid var(--ocean-100);
+    }
+
+    /* Info boxes */
+    .info-box { background: var(--ocean-100); padding: 6px 10px; font-size: 10px; }
+    .info-box .label { font-size: 8px; color: var(--ocean-600); text-transform: uppercase; letter-spacing: 0.05em; }
+    .info-box .value { font-weight: 600; color: var(--ocean-900); margin-top: 1px; }
+
+    /* Tables */
+    table { width: 100%; border-collapse: collapse; font-size: 9px; }
+    th {
+      background: var(--ocean-900);
+      color: white;
+      padding: 4px 6px;
+      text-align: left;
+      font-size: 7px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      font-weight: 600;
+    }
+    th.right, td.right { text-align: right; }
+    td { padding: 4px 6px; border-bottom: 1px solid var(--ocean-100); }
+    tr.subtotal td { background: var(--ocean-100); font-weight: 600; }
+    tr.total td { background: var(--ocean-900); color: white; font-weight: 600; font-size: 10px; }
+    tr.total td.right { color: var(--brass-500); }
+
+    /* Payment schedule */
+    .payment-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+    .payment-card {
+      border: 1px solid var(--ocean-100);
+      padding: 6px 8px;
+      text-align: center;
+    }
+    .payment-card.due-now { border-color: var(--brass-500); background: var(--brass-100); }
+    .payment-num {
+      font-size: 7px;
+      color: var(--ocean-600);
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      margin-bottom: 1px;
+    }
+    .payment-amount {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ocean-900);
+    }
+    .payment-card.due-now .payment-amount { color: var(--brass-500); }
+    .payment-desc {
+      font-size: 7px;
+      color: var(--ocean-600);
+      margin-top: 2px;
+      line-height: 1.2;
+    }
+
+    /* Timeline */
+    .timeline {
+      display: flex;
+      align-items: center;
+      gap: 0;
+      margin-bottom: 8px;
+      background: var(--ocean-100);
+      padding: 6px 8px;
+    }
+    .timeline-item { flex: 1; text-align: center; position: relative; }
+    .timeline-item:not(:last-child)::after {
+      content: '';
+      position: absolute;
+      right: 0;
+      top: 50%;
+      width: 16px;
+      height: 2px;
+      background: var(--brass-500);
+      transform: translateY(-50%);
+    }
+    .timeline-label { font-size: 7px; color: var(--ocean-600); text-transform: uppercase; letter-spacing: 0.05em; }
+    .timeline-value { font-size: 10px; font-weight: 600; color: var(--ocean-900); margin-top: 1px; }
+
+    /* Terms */
+    .terms {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 6px;
+      margin-bottom: 10px;
+      font-size: 8px;
+    }
+    .term-item { padding: 5px 8px; background: #fafafa; border-left: 2px solid var(--brass-500); }
+    .term-item strong { display: block; font-size: 8px; color: var(--ocean-900); margin-bottom: 1px; }
+    .term-item span { color: var(--ocean-600); line-height: 1.3; }
+
+    /* Signatures */
+    .signatures {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px solid var(--ocean-100);
+    }
+    .sig-block .sig-label { font-size: 8px; color: var(--ocean-600); text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 2px; }
+    .sig-line { border-bottom: 1px solid var(--ocean-900); height: 24px; margin-bottom: 2px; }
+    .sig-name { font-size: 9px; color: var(--ocean-600); }
+
+    /* Footer */
+    .footer {
+      margin-top: 10px;
+      padding-top: 8px;
+      border-top: 1px solid var(--brass-500);
+      text-align: center;
+      font-size: 8px;
+      color: var(--ocean-600);
+    }
+    .footer strong { color: var(--brass-500); }
+
+    /* Start date banner */
+    .start-banner {
+      background: var(--ocean-900);
+      color: white;
+      text-align: center;
+      padding: 8px 12px;
+      margin-bottom: 10px;
+      font-size: 11px;
+    }
+    .start-banner strong { color: var(--brass-500); }
+
+    /* Editable fields */
+    [contenteditable] {
+      outline: none;
+      border-radius: 1px;
+      transition: background 0.15s;
+    }
+    [contenteditable]:hover { background: rgba(196, 149, 106, 0.15); }
+    [contenteditable]:focus { background: rgba(196, 149, 106, 0.25); }
+
+    /* Print */
+    @media print {
+      body { background: white; margin: 0; }
+      .toolbar { display: none; }
+      .page { margin: 0; padding: 0.4in 0.5in; box-shadow: none; width: 8.5in; height: 11in; display: flex; flex-direction: column; }
+      .page-content { flex: 1; display: flex; flex-direction: column; justify-content: space-between; }
+      [contenteditable]:hover, [contenteditable]:focus { background: transparent; }
+      @page { margin: 0; size: 8.5in 11in; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="toolbar">
+  <span>TELA Contract</span>
+  <button onclick="window.print()">Save as PDF</button>
+</div>
+
+<div class="page">
+  <!-- Start Date Banner -->
+  <div class="start-banner">
+    Work begins <strong contenteditable="true">February 1, 2026</strong> upon signed agreement and first payment received.
+  </div>
+
+  <div class="page-content">
+  <!-- Main Content -->
+  <div>
+  <!-- Header -->
+  <div class="header">
+    <div class="brand">
+      <img src="./Tela_Black.svg" alt="TELA">
+      <div>
+        <h1>TELA</h1>
+        <p>Marine Flooring & Upholstery</p>
+      </div>
+    </div>
+    <div class="doc-info">
+      <div class="doc-title">Service Contract</div>
+      <div class="doc-meta">Date: <strong contenteditable="true">January 9, 2026</strong></div>
+      <div class="doc-meta">Quote #: <strong contenteditable="true">TQ-260109-SND</strong></div>
+    </div>
+  </div>
+
+  <!-- Customer & Vessel -->
+  <div class="row">
+    <div class="col">
+      <div class="section-title">Customer</div>
+      <div class="info-box">
+        <div class="value" contenteditable="true">Elizabeth & David Sanders</div>
+        <div class="label" style="margin-top:4px;" contenteditable="true">Capital Marine Services</div>
+        <div class="label" contenteditable="true">Austin, TX 78734</div>
+      </div>
+    </div>
+    <div class="col">
+      <div class="section-title">Vessel</div>
+      <div class="info-box">
+        <div class="value" contenteditable="true">Summerset Houseboat</div>
+        <div class="label" style="margin-top:4px;" contenteditable="true">14' x 46'</div>
+        <div class="label" contenteditable="true">Glue-Down Carpet Installation</div>
+      </div>
+    </div>
+    <div class="col">
+      <div class="section-title">Material</div>
+      <div class="info-box">
+        <div class="value" contenteditable="true">AquaWeave Carpet</div>
+        <div class="label" style="margin-top:4px;" contenteditable="true">710 sq/ft @ $9.00/sq ft</div>
+        <div class="label" contenteditable="true">Color: TBD</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Cost Breakdown -->
+  <div class="section-title">Cost Breakdown</div>
+  <table style="margin-bottom:10px;">
+    <thead>
+      <tr>
+        <th style="width:50%">Description</th>
+        <th class="right">Qty/Sq Ft</th>
+        <th class="right">Unit</th>
+        <th class="right">Total</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td contenteditable="true">AquaWeave Glue-Down Carpet</td>
+        <td class="right" contenteditable="true">710</td>
+        <td class="right" contenteditable="true">$9.00</td>
+        <td class="right" contenteditable="true">$6,615.00</td>
+      </tr>
+      <tr>
+        <td contenteditable="true">Shipping from Factory</td>
+        <td class="right">-</td>
+        <td class="right">-</td>
+        <td class="right" contenteditable="true">$900.00</td>
+      </tr>
+      <tr>
+        <td contenteditable="true">Adhesive</td>
+        <td class="right">-</td>
+        <td class="right">-</td>
+        <td class="right" contenteditable="true">$1,000.00</td>
+      </tr>
+      <tr class="subtotal">
+        <td colspan="3">Total Materials</td>
+        <td class="right" contenteditable="true">$8,515.00</td>
+      </tr>
+      <tr>
+        <td contenteditable="true">Labor: Adhesive Removal, Cleaning & Degreasing</td>
+        <td class="right" colspan="2">-</td>
+        <td class="right" contenteditable="true" rowspan="2">$8,500.00</td>
+      </tr>
+      <tr>
+        <td contenteditable="true">Labor: Carpet Installation (Full Vessel)</td>
+        <td class="right" colspan="2">-</td>
+      </tr>
+      <tr class="subtotal">
+        <td colspan="3">Total Labor</td>
+        <td class="right" contenteditable="true">$8,500.00</td>
+      </tr>
+      <tr class="total">
+        <td colspan="3">PROJECT TOTAL</td>
+        <td class="right" contenteditable="true">$17,015.00</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <!-- Payment Schedule -->
+  <div class="section-title">Payment Schedule</div>
+  <div class="payment-grid">
+    <div class="payment-card due-now">
+      <div class="payment-num">1st Payment</div>
+      <div class="payment-amount" contenteditable="true">$10,640</div>
+      <div class="payment-desc">Materials + 25% Labor<br><strong>Due to start</strong></div>
+    </div>
+    <div class="payment-card">
+      <div class="payment-num">2nd Payment</div>
+      <div class="payment-amount" contenteditable="true">$2,125</div>
+      <div class="payment-desc">25% Labor<br>After floor prep</div>
+    </div>
+    <div class="payment-card">
+      <div class="payment-num">3rd Payment</div>
+      <div class="payment-amount" contenteditable="true">$2,125</div>
+      <div class="payment-desc">25% Labor<br>After stern + port</div>
+    </div>
+    <div class="payment-card">
+      <div class="payment-num">4th Payment</div>
+      <div class="payment-amount" contenteditable="true">$2,125</div>
+      <div class="payment-desc">25% Labor<br>After bow + starboard</div>
+    </div>
+  </div>
+
+  <!-- Timeline & Terms Combined -->
+  <div class="row" style="margin-bottom:8px;">
+    <div class="col" style="flex:1.2;">
+      <div class="section-title">Timeline</div>
+      <div class="timeline" style="margin-bottom:0;">
+        <div class="timeline-item">
+          <div class="timeline-label">Start</div>
+          <div class="timeline-value" contenteditable="true">Feb 1</div>
+        </div>
+        <div class="timeline-item">
+          <div class="timeline-label">Floor Prep</div>
+          <div class="timeline-value" contenteditable="true">7-10 Days</div>
+        </div>
+        <div class="timeline-item">
+          <div class="timeline-label">Install</div>
+          <div class="timeline-value" contenteditable="true">7-10 Days</div>
+        </div>
+        <div class="timeline-item">
+          <div class="timeline-label">Complete</div>
+          <div class="timeline-value" contenteditable="true">~Feb 21</div>
+        </div>
+      </div>
+      <p style="font-size:7px;color:var(--ocean-600);margin-top:4px;">*Delivery depends on carpet selection. Timeline begins when materials arrive.</p>
+    </div>
+    <div class="col">
+      <div class="section-title">Warranty</div>
+      <div style="background:#fafafa;padding:6px 8px;border-left:2px solid var(--brass-500);font-size:9px;">
+        <div><strong style="color:var(--ocean-900);">Material:</strong> <span contenteditable="true">5 years</span> on defects</div>
+        <div style="margin-top:3px;"><strong style="color:var(--ocean-900);">Labor:</strong> <span contenteditable="true">2 years</span> under normal use</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Terms -->
+  <div class="section-title">Terms</div>
+  <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-bottom:8px;font-size:8px;">
+    <div style="padding:5px 8px;background:#fafafa;border-left:2px solid var(--brass-500);">
+      <strong style="display:block;color:var(--ocean-900);margin-bottom:1px;">Payment</strong>
+      <span style="color:var(--ocean-600);line-height:1.3;">Work pauses if next phase payment not received.</span>
+    </div>
+    <div style="padding:5px 8px;background:#fafafa;border-left:2px solid var(--brass-500);">
+      <strong style="display:block;color:var(--ocean-900);margin-bottom:1px;">Scope</strong>
+      <span style="color:var(--ocean-600);line-height:1.3;" contenteditable="true">Remove adhesive, clean & degrease, install carpet on all decks.</span>
+    </div>
+    <div style="padding:5px 8px;background:#fafafa;border-left:2px solid var(--brass-500);">
+      <strong style="display:block;color:var(--ocean-900);margin-bottom:1px;">Validity</strong>
+      <span style="color:var(--ocean-600);line-height:1.3;">Quote valid 30 days. Prices may change after.</span>
+    </div>
+  </div>
+  </div>
+
+  <!-- Signatures & Footer Section -->
+  <div>
+    <!-- Agreement -->
+    <div style="background:var(--brass-100);padding:8px 12px;margin-bottom:12px;font-size:9px;border-left:3px solid var(--brass-500);">
+      <strong>Agreement:</strong> By signing, Customer agrees to scope, payment schedule, and terms outlined above. TELA Marine Co. agrees to complete work as specified.
+    </div>
+
+    <!-- Signatures - Single Row -->
+    <div style="display:grid;grid-template-columns:1.5fr 0.8fr 1.5fr 0.8fr;gap:16px;margin-bottom:16px;">
+      <div class="sig-block">
+        <div class="sig-label">Customer</div>
+        <div class="sig-line"></div>
+        <div class="sig-name" contenteditable="true">Elizabeth & David Sanders</div>
+      </div>
+      <div class="sig-block">
+        <div class="sig-label">Date</div>
+        <div class="sig-line"></div>
+      </div>
+      <div class="sig-block">
+        <div class="sig-label">TELA Marine Co.</div>
+        <div class="sig-line"></div>
+        <div class="sig-name">Cristina Arroyo / Diego Saenz</div>
+      </div>
+      <div class="sig-block">
+        <div class="sig-label">Date</div>
+        <div class="sig-line"></div>
+      </div>
+    </div>
+
+    <!-- Footer -->
+    <div class="footer">
+      <strong>(630) 414-8811</strong> &nbsp;|&nbsp; diego@telamarineco.com &nbsp;|&nbsp; cristina@telamarineco.com &nbsp;|&nbsp; Spicewood, TX &nbsp;|&nbsp; <strong>telamarineco.com</strong>
+    </div>
+  </div>
+  </div>
+</div>
+
+</body>
+</html>
